@@ -1,0 +1,1177 @@
+---
+title: Overtime Pay Calculator
+date: 2026-12-07
+layout: page
+---
+
+{% raw %}
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+<style>
+  #tw-ot-widget .frame-serif {
+    font-family: 'Lora', 'Noto Serif TC', Georgia, serif;
+  }
+
+  #tw-ot-widget .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  #tw-ot-widget .frame-input {
+    background: #fff;
+    border: 1px solid #e6e6e6;
+    border-radius: 3px;
+    color: #222;
+  }
+
+  #tw-ot-widget .frame-input:focus {
+    outline: none;
+    border-color: #1a1a1a;
+  }
+
+  #tw-ot-widget .frame-underline-input {
+    background: transparent;
+    border: none;
+    border-bottom: 1.5px solid #d4d4d4;
+    border-radius: 0;
+    color: #222;
+  }
+
+  #tw-ot-widget .frame-underline-input:focus {
+    outline: none;
+    border-bottom-color: #1a1a1a;
+  }
+
+  #tw-ot-widget .frame-btn {
+    border: 1px solid #e6e6e6;
+    background: #fff;
+    color: #222;
+    border-radius: 3px;
+    transition: all .18s ease;
+  }
+
+  #tw-ot-widget .frame-btn:hover {
+    border-color: #1a1a1a;
+    background: #f4f4f4;
+  }
+
+  #tw-ot-widget .frame-btn-primary {
+    border: 1px solid #1a1a1a;
+    background: #1a1a1a;
+    color: #fff;
+    border-radius: 3px;
+    transition: all .18s ease;
+  }
+
+  #tw-ot-widget .frame-btn-primary:hover {
+    background: #333;
+  }
+</style>
+
+<div id="tw-ot-widget" class="space-y-8">
+  <!-- Editorial Page Header -->
+  <section class="border-b border-[#e6e6e6] pb-7">
+    <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[#888888] mb-2.5 tracking-wide">
+      <span class="uppercase font-mono text-[11px]">Taiwan Labor Standards Act · Art. 24 &amp; Art. 39</span>
+      <button type="button" id="langToggleBtn" class="frame-btn px-2.5 py-1 text-xs cursor-pointer">
+        <i class="fa-solid fa-language mr-1"></i><span id="langLabel">正體中文</span>
+      </button>
+    </div>
+
+    <h1 class="frame-serif text-2xl sm:text-3xl font-semibold text-[#1a1a1a] tracking-tight leading-snug"
+      data-i18n="appTitle">Overtime Pay Calculator</h1>
+    <p class="mt-2 text-sm text-[#666666] leading-relaxed" data-i18n="appSubtitle">Calculate extra working hour
+      compensation under Taiwan Labor Standards Act (Art. 24 &amp; Art. 39).</p>
+  </section>
+
+  <!-- Section 1: Base Wage & 4-KPI Summary Strip -->
+  <section class="grid grid-cols-1 md:grid-cols-12 gap-6 items-stretch">
+
+    <!-- Left (5 cols): Monthly Base Salary -->
+    <div
+      class="md:col-span-5 bg-white border border-[#e6e6e6] rounded-[3px] p-6 flex flex-col justify-between space-y-5">
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="frame-serif text-base font-semibold text-[#1a1a1a]" data-i18n="salaryCardTitle">Monthly Base Wage
+          </h2>
+        </div>
+
+        <label for="monthlySalary" class="block text-xs text-[#666666] mb-1" data-i18n="monthlySalaryLabel">Agreed
+          Monthly Salary</label>
+        <div class="flex items-baseline">
+          <span class="text-sm font-mono text-[#888888] mr-2">NT$</span>
+          <input type="number" id="monthlySalary" min="1" step="any" value="45000"
+            class="frame-underline-input w-full py-1.5 text-2xl font-semibold text-[#1a1a1a] tabular-nums">
+        </div>
+
+        <!-- Salary Quick Presets -->
+        <div class="flex flex-wrap gap-1.5 mt-3">
+          <button type="button" data-salary="28590"
+            class="preset-salary text-[11px] px-2 py-0.5 border border-[#e6e6e6] hover:border-[#1a1a1a] text-[#666666] hover:text-[#1a1a1a] rounded-[2px] transition cursor-pointer">28,590</button>
+          <button type="button" data-salary="38000"
+            class="preset-salary text-[11px] px-2 py-0.5 border border-[#e6e6e6] hover:border-[#1a1a1a] text-[#666666] hover:text-[#1a1a1a] rounded-[2px] transition cursor-pointer">38,000</button>
+          <button type="button" data-salary="45000"
+            class="preset-salary text-[11px] px-2 py-0.5 border border-[#e6e6e6] hover:border-[#1a1a1a] text-[#666666] hover:text-[#1a1a1a] rounded-[2px] transition cursor-pointer">45,000</button>
+          <button type="button" data-salary="60000"
+            class="preset-salary text-[11px] px-2 py-0.5 border border-[#e6e6e6] hover:border-[#1a1a1a] text-[#666666] hover:text-[#1a1a1a] rounded-[2px] transition cursor-pointer">60,000</button>
+        </div>
+      </div>
+
+      <div class="pt-4 border-t border-[#efefef]">
+        <div class="flex items-center justify-between text-xs text-[#777777]">
+          <span data-i18n="hourlyRateLabel">Base Hourly Wage</span>
+          <span class="font-mono text-[11px]">Salary ÷ 240</span>
+        </div>
+        <div class="mt-1 flex items-baseline gap-1.5">
+          <span class="text-xl font-semibold text-[#1a1a1a] tabular-nums" id="hourlyRateDisplay">NT$ 187.50</span>
+          <span class="text-xs text-[#888888]" data-i18n="perHour">/ hour</span>
+        </div>
+        <p class="mt-1.5 text-[11px] text-[#888888] leading-relaxed" data-i18n="hourlyFormulaNote">Monthly salary ÷ 30
+          days ÷ 8 hrs (= ÷ 240). Full floating-point precision is retained across all tiers.</p>
+      </div>
+    </div>
+
+    <!-- Right (7 cols): KPI Strip & 46-Hour Cap Progress -->
+    <div
+      class="md:col-span-7 bg-white border border-[#e6e6e6] rounded-[3px] p-6 flex flex-col justify-between space-y-5">
+      <div>
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="frame-serif text-base font-semibold text-[#1a1a1a]" data-i18n="summaryTitle">Monthly Compensation
+            Overview</h2>
+          <span class="text-xs font-mono text-[#888888] tabular-nums" id="entryCountBadge">0 entries</span>
+        </div>
+
+        <!-- 3-Cell KPI Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-4">
+          <!-- Total Overtime Pay -->
+          <div class="sm:col-span-5 border-l-2 border-[#1a1a1a] pl-3.5 py-0.5">
+            <div class="text-[11px] text-[#666666]" data-i18n="totalPayLabel">Total Overtime Pay</div>
+            <div class="mt-1 text-2xl font-semibold text-[#1a1a1a] tabular-nums tracking-tight" id="totalPayRounded">NT$
+              0</div>
+            <div class="mt-1 text-[11px] text-[#888888] font-mono tabular-nums" id="totalPayExact">Exact: NT$ 0.00</div>
+          </div>
+
+          <!-- Total Overtime Hours -->
+          <div class="sm:col-span-3 border-l border-[#e6e6e6] pl-3.5 py-0.5">
+            <div class="text-[11px] text-[#666666]" data-i18n="totalHoursLabel">Total Hours</div>
+            <div class="mt-1 flex items-baseline gap-1">
+              <span class="text-2xl font-semibold text-[#1a1a1a] tabular-nums" id="totalHoursDisplay">0</span>
+              <span class="text-xs text-[#888888]" data-i18n="hrsUnit">hrs</span>
+            </div>
+            <div class="mt-1 text-[11px] text-[#888888] tabular-nums" id="hoursSplitDetail">0h capped / 0h exempt</div>
+          </div>
+
+          <!-- Effective Avg Hourly Rate -->
+          <div class="sm:col-span-4 border-l border-[#e6e6e6] pl-3.5 py-0.5">
+            <div class="text-[11px] text-[#666666]" data-i18n="avgRateLabel">Effective Avg Rate</div>
+            <div class="mt-1 text-xl font-semibold text-[#1a1a1a] tabular-nums" id="effectiveAvgRate">NT$ 0.00</div>
+            <div class="mt-1 text-[11px] text-[#888888] font-mono tabular-nums" id="effectiveMultiplier">0.00× base
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 46-Hour Statutory & Tax-Free Cap Tracker -->
+      <div class="pt-4 border-t border-[#efefef]">
+        <div class="flex items-center justify-between text-xs mb-2">
+          <span class="font-medium text-[#333333]" data-i18n="taxFreeCapTitle">Monthly 46-Hr Tax-Free &amp; Legal
+            Limit</span>
+          <span class="font-mono text-xs tabular-nums text-[#1a1a1a]" id="capRatioText"
+            style="color: rgb(26, 26, 26);">0 / 46.0 hrs</span>
+        </div>
+
+        <div class="w-full h-1.5 bg-[#efefef] overflow-hidden rounded-[1px]">
+          <div id="capProgressBar" class="h-full bg-[#1a1a1a] transition-all duration-300"
+            style="width: 0%; background-color: rgb(26, 26, 26);"></div>
+        </div>
+
+        <p class="mt-2 text-[11px] text-[#888888] leading-relaxed" data-i18n="taxFreeCapNote">Up to 46 overtime hours
+          per month are income-tax-free (Art. 32). The first 8 hours worked on National Holidays / Special Leave do not
+          count toward this 46-hour cap.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 2: Log Daily Overtime Form -->
+  <section class="bg-white border border-[#e6e6e6] rounded-[3px] p-6 space-y-5">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#efefef] pb-3.5">
+      <h2 class="frame-serif text-base font-semibold text-[#1a1a1a]" data-i18n="addEntryTitle">Log Daily Overtime</h2>
+      <button type="button" id="toggleRulesBtn"
+        class="text-xs text-[#666666] hover:text-[#1a1a1a] underline underline-offset-4 transition cursor-pointer">
+        <span data-i18n="viewRulesBtn">Statutory Multiplier Reference</span>
+      </button>
+    </div>
+
+    <!-- Collapsible Legal Rules Drawer -->
+    <div id="rulesDrawer" class="hidden bg-[#fafafa] border border-[#e6e6e6] rounded-[3px] p-4 text-xs text-[#444444]">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <div class="font-semibold text-[#1a1a1a] mb-1" data-i18n="rule1Title">1. Regular Workday</div>
+          <p class="text-[#666666] leading-relaxed">
+            Hrs 1–2: <span class="font-mono text-[#1a1a1a]">Base × 4/3</span> (~1.33×) · Hrs &gt;2: <span
+              class="font-mono text-[#1a1a1a]">Base × 5/3</span> (~1.67×)
+          </p>
+        </div>
+        <div>
+          <div class="font-semibold text-[#1a1a1a] mb-1" data-i18n="rule2Title">2. Rest Day</div>
+          <p class="text-[#666666] leading-relaxed">
+            Hrs 1–2: <span class="font-mono text-[#1a1a1a]">4/3</span> · Hrs 2–8: <span
+              class="font-mono text-[#1a1a1a]">5/3</span> · Hrs &gt;8: <span class="font-mono text-[#1a1a1a]">8/3</span>
+            (~2.67×)
+          </p>
+        </div>
+        <div>
+          <div class="font-semibold text-[#1a1a1a] mb-1" data-i18n="rule3Title">3. National Holiday / Special Leave
+          </div>
+          <p class="text-[#666666] leading-relaxed">
+            ≤8h: <span class="font-mono text-[#1a1a1a]">Flat 8h × 1.0</span> (Art. 39) · 9–10h: <span
+              class="font-mono text-[#1a1a1a]">4/3</span> · &gt;10h: <span class="font-mono text-[#1a1a1a]">5/3</span>
+          </p>
+        </div>
+        <div>
+          <div class="font-semibold text-[#1a1a1a] mb-1" data-i18n="rule4Title">4. Regular Leave / Force Majeure</div>
+          <p class="text-[#666666] leading-relaxed">
+            ≤8h: <span class="font-mono text-[#1a1a1a]">Flat 8h × 1.0</span> + 1 comp day off · &gt;8h: <span
+              class="font-mono text-[#1a1a1a]">× 2.0</span>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Daily Entry Form -->
+    <form id="overtimeForm" class="space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-12 gap-4">
+        <!-- Date -->
+        <div class="sm:col-span-3">
+          <label for="entryDate" class="block text-xs text-[#666666] mb-1.5" data-i18n="formDateLabel">Date</label>
+          <input type="date" id="entryDate" required="" class="frame-input w-full px-3 py-2 text-sm tabular-nums">
+        </div>
+
+        <!-- Day Type -->
+        <div class="sm:col-span-5">
+          <label for="dayType" class="block text-xs text-[#666666] mb-1.5" data-i18n="formDayTypeLabel">Day Type</label>
+          <select id="dayType" class="frame-input w-full px-3 py-2 text-sm bg-white">
+            <option value="weekday" data-i18n="optWeekday">Regular Workday</option>
+            <option value="restday" data-i18n="optRestday">Rest Day</option>
+            <option value="holiday" data-i18n="optHoliday">National Holiday / Special Leave</option>
+            <option value="regularleave" data-i18n="optRegularLeave">Regular Leave / Force Majeure</option>
+          </select>
+        </div>
+
+        <!-- Extra Hours (step="any" for arbitrary decimals like 1.1, 1.6, 2.33) -->
+        <div class="sm:col-span-4">
+          <label for="overtimeHours" class="block text-xs text-[#666666] mb-1.5" data-i18n="formHoursLabel">Extra Hours
+            (e.g. 1.1, 1.6, 2.33)</label>
+          <input type="number" id="overtimeHours" min="0.01" max="16" step="any" value="2" required=""
+            placeholder="1.1, 1.6..." class="frame-input w-full px-3 py-2 text-sm font-medium tabular-nums">
+        </div>
+      </div>
+
+      <!-- Quick-Select Hour Pills -->
+      <div class="flex flex-wrap items-center gap-1.5">
+        <span class="text-[11px] text-[#888888] mr-1" data-i18n="quickHoursLabel">Quick hours:</span>
+        <button type="button" data-hours="0.5"
+          class="preset-hours text-[11px] px-2 py-0.5 border border-[#e6e6e6] hover:border-[#1a1a1a] text-[#666666] hover:text-[#1a1a1a] rounded-[2px] transition cursor-pointer font-mono">0.5h</button>
+        <button type="button" data-hours="1"
+          class="preset-hours text-[11px] px-2 py-0.5 border border-[#e6e6e6] hover:border-[#1a1a1a] text-[#666666] hover:text-[#1a1a1a] rounded-[2px] transition cursor-pointer font-mono">1h</button>
+        <button type="button" data-hours="1.5"
+          class="preset-hours text-[11px] px-2 py-0.5 border border-[#e6e6e6] hover:border-[#1a1a1a] text-[#666666] hover:text-[#1a1a1a] rounded-[2px] transition cursor-pointer font-mono">1.5h</button>
+        <button type="button" data-hours="2"
+          class="preset-hours text-[11px] px-2 py-0.5 border border-[#e6e6e6] hover:border-[#1a1a1a] text-[#666666] hover:text-[#1a1a1a] rounded-[2px] transition cursor-pointer font-mono">2h</button>
+        <button type="button" data-hours="4"
+          class="preset-hours text-[11px] px-2 py-0.5 border border-[#e6e6e6] hover:border-[#1a1a1a] text-[#666666] hover:text-[#1a1a1a] rounded-[2px] transition cursor-pointer font-mono">4h</button>
+        <button type="button" data-hours="8"
+          class="preset-hours text-[11px] px-2 py-0.5 border border-[#e6e6e6] hover:border-[#1a1a1a] text-[#666666] hover:text-[#1a1a1a] rounded-[2px] transition cursor-pointer font-mono">8h</button>
+      </div>
+
+      <!-- Note + Live Tier Breakdown Preview + Submit -->
+      <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-end pt-1">
+        <div class="sm:col-span-5">
+          <label for="entryNote" class="block text-xs text-[#666666] mb-1.5" data-i18n="formNoteLabel">Note / Task
+            Description (Optional)</label>
+          <input type="text" id="entryNote" placeholder="e.g. Production deployment"
+            class="frame-input w-full px-3 py-2 text-sm">
+        </div>
+
+        <div
+          class="sm:col-span-7 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-[#fafafa] border border-[#e6e6e6] px-3.5 py-2 rounded-[3px]">
+          <div class="text-xs text-[#666666] flex flex-wrap items-center gap-2">
+            <span data-i18n="livePreviewLabel">Preview:</span>
+            <span id="liveFormulaPreview" class="font-mono text-[#222222]">2h×4/3</span>
+            <span class="text-[#cccccc]">·</span>
+            <span id="livePayPreview" class="font-semibold text-[#1a1a1a] tabular-nums">NT$ 500.00</span>
+          </div>
+
+          <button type="submit"
+            class="frame-btn-primary px-4 py-1.5 text-xs font-medium tracking-wide cursor-pointer shrink-0">
+            <span data-i18n="addBtn">+ Add Record</span>
+          </button>
+        </div>
+      </div>
+    </form>
+  </section>
+
+  <!-- Section 3: Monthly Overtime Log Table & Data Management -->
+  <section class="space-y-4">
+    <div class="flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <h2 class="frame-serif text-lg font-semibold text-[#1a1a1a]" data-i18n="logListTitle">Overtime Log</h2>
+        <p class="text-xs text-[#888888] mt-0.5" data-i18n="logListSub">Edit date, day type, hours (any decimal), or
+          notes directly inline. Auto-saved to localStorage.</p>
+      </div>
+
+      <!-- Filter & Data Controls -->
+      <div class="flex flex-wrap items-center gap-2">
+        <select id="monthFilter" class="frame-input px-2.5 py-1.5 text-xs bg-white font-mono cursor-pointer"
+          title="Filter by Month">
+          <option value="all">All Months</option>
+        </select>
+
+        <button type="button" id="loadSampleBtn" class="frame-btn px-2.5 py-1.5 text-xs cursor-pointer">
+          <span data-i18n="sampleBtn">Sample Data</span>
+        </button>
+        <button type="button" id="exportCsvBtn" class="frame-btn px-2.5 py-1.5 text-xs cursor-pointer">
+          <span data-i18n="exportCsvBtn">CSV</span>
+        </button>
+        <button type="button" id="exportJsonBtn" class="frame-btn px-2.5 py-1.5 text-xs cursor-pointer">
+          <span data-i18n="backupJsonBtn">JSON Backup</span>
+        </button>
+        <label for="importJsonInput" class="frame-btn px-2.5 py-1.5 text-xs cursor-pointer inline-block">
+          <span data-i18n="restoreJsonBtn">Restore</span>
+          <input type="file" id="importJsonInput" accept=".json" class="hidden">
+        </label>
+        <button type="button" id="clearAllBtn"
+          class="frame-btn px-2.5 py-1.5 text-xs text-[#b84a39] hover:border-[#b84a39] cursor-pointer">
+          <span data-i18n="clearAllBtn">Clear</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Records Table Card -->
+    <div class="bg-white border border-[#e6e6e6] rounded-[3px] overflow-hidden">
+      <div id="emptyState" class="py-12 px-6 text-center">
+        <p class="frame-serif text-sm text-[#444444]" data-i18n="emptyTitle">No overtime entries logged yet.</p>
+        <p class="text-xs text-[#888888] mt-1.5 max-w-md mx-auto leading-relaxed" data-i18n="emptyDesc">Add daily extra
+          hours above, or load sample entries to inspect statutory calculations.</p>
+      </div>
+
+      <div id="tableWrapper" class="hidden overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr
+              class="border-b border-[#e6e6e6] bg-[#fafafa] text-[11px] font-medium uppercase tracking-wider text-[#777777]">
+              <th class="py-3 px-4" data-i18n="thDate">Date &amp; Note</th>
+              <th class="py-3 px-3" data-i18n="thDayType">Day Type</th>
+              <th class="py-3 px-3 text-right" data-i18n="thHours">Hours</th>
+              <th class="py-3 px-3" data-i18n="thBreakdown">Tier Formula</th>
+              <th class="py-3 px-4 text-right" data-i18n="thSubtotal">Extra Pay</th>
+              <th class="py-3 px-3 text-center" data-i18n="thAction"></th>
+            </tr>
+          </thead>
+          <tbody id="entriesTableBody" class="divide-y divide-[#efefef] text-sm"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<div id="confirmModal"
+  class="fixed inset-0 z-50 hidden items-center justify-center bg-black/30 backdrop-blur-[1px] p-4">
+  <div class="bg-white border border-[#e6e6e6] rounded-[3px] max-w-sm w-full p-6 shadow-lg">
+    <h3 class="frame-serif text-base font-semibold text-[#1a1a1a]" data-i18n="confirmClearTitle">Clear all overtime
+      records?</h3>
+    <p class="text-xs text-[#666666] mt-2 leading-relaxed" data-i18n="confirmClearDesc">This will remove all logged
+      entries from your browser's localStorage. Consider exporting CSV or JSON backup first.</p>
+    <div class="mt-5 flex items-center justify-end gap-2">
+      <button type="button" id="cancelClearBtn" class="frame-btn px-3.5 py-1.5 text-xs font-medium cursor-pointer"
+        data-i18n="cancelBtn">Cancel</button>
+      <button type="button" id="confirmClearBtn"
+        class="px-3.5 py-1.5 rounded-[3px] bg-[#b84a39] hover:bg-[#9e3d2e] text-white text-xs font-medium cursor-pointer"
+        data-i18n="confirmDeleteBtn">Clear All</button>
+    </div>
+  </div>
+</div>
+
+<div id="toastMessage"
+  class="fixed bottom-6 right-6 z-50 transform translate-y-16 opacity-0 transition-all duration-200 pointer-events-none bg-[#1a1a1a] text-white text-xs font-medium px-4 py-2.5 rounded-[3px] shadow-md flex items-center gap-2">
+  <span class="w-1.5 h-1.5 rounded-full bg-white"></span>
+  <span id="toastText">Saved</span>
+</div>
+
+<script>
+  (function () {
+    'use strict';
+
+    // =========================================================================
+    // 1. BILINGUAL DICTIONARY (EN / 正體中文)
+    // =========================================================================
+    const i18n = {
+      en: {
+        appTitle: 'Overtime Pay Calculator',
+        appSubtitle: 'Calculate extra working hour compensation under Taiwan Labor Standards Act (Art. 24 & Art. 39).',
+        salaryCardTitle: 'Monthly Base Wage',
+        monthlySalaryLabel: 'Agreed Monthly Salary',
+        hourlyRateLabel: 'Base Hourly Wage',
+        perHour: '/ hour',
+        hourlyFormulaNote: 'Monthly salary ÷ 30 days ÷ 8 hrs (= ÷ 240). Full floating-point precision is retained across all tiers.',
+        summaryTitle: 'Monthly Compensation Overview',
+        totalPayLabel: 'Total Overtime Pay',
+        totalHoursLabel: 'Total Hours',
+        hrsUnit: 'hrs',
+        avgRateLabel: 'Effective Avg Rate',
+        taxFreeCapTitle: 'Monthly 46-Hr Tax-Free & Legal Limit',
+        taxFreeCapNote: 'Up to 46 overtime hours per month are income-tax-free (Art. 32). The first 8 hours worked on National Holidays / Special Leave do not count toward this 46-hour cap.',
+        addEntryTitle: 'Log Daily Overtime',
+        viewRulesBtn: 'Statutory Multiplier Reference',
+        rule1Title: '1. Regular Workday',
+        rule2Title: '2. Rest Day',
+        rule3Title: '3. National Holiday / Special Leave',
+        rule4Title: '4. Regular Leave / Force Majeure',
+        formDateLabel: 'Date',
+        formDayTypeLabel: 'Day Type',
+        optWeekday: 'Regular Workday',
+        optRestday: 'Rest Day',
+        optHoliday: 'National Holiday / Special Leave',
+        optRegularLeave: 'Regular Leave / Force Majeure',
+        formHoursLabel: 'Extra Hours (e.g. 1.1, 1.6, 2.33)',
+        quickHoursLabel: 'Quick hours:',
+        formNoteLabel: 'Note / Task Description (Optional)',
+        livePreviewLabel: 'Preview:',
+        addBtn: '+ Add Record',
+        logListTitle: 'Overtime Log',
+        logListSub: 'Edit date, day type, hours (any decimal), or notes directly inline. Auto-saved to localStorage.',
+        filterAllMonths: 'All Months',
+        sampleBtn: 'Sample Data',
+        exportCsvBtn: 'CSV',
+        backupJsonBtn: 'JSON Backup',
+        restoreJsonBtn: 'Restore',
+        clearAllBtn: 'Clear',
+        emptyTitle: 'No overtime entries logged yet.',
+        emptyDesc: 'Add daily extra hours above, or load sample entries to inspect statutory calculations.',
+        thDate: 'Date & Note',
+        thDayType: 'Day Type',
+        thHours: 'Hours',
+        thBreakdown: 'Tier Formula',
+        thSubtotal: 'Extra Pay',
+        thAction: '',
+        footerDisclaimer: 'Compliant with Taiwan Labor Standards Act Art. 24 & Art. 39. Verify company payroll rounding rules with HR.',
+        confirmClearTitle: 'Clear all overtime records?',
+        confirmClearDesc: 'This will remove all logged entries from your browser\'s localStorage. Consider exporting CSV or JSON backup first.',
+        cancelBtn: 'Cancel',
+        confirmDeleteBtn: 'Clear All',
+        badgeWeekday: 'Regular Workday',
+        badgeRestday: 'Rest Day',
+        badgeHoliday: 'National Holiday',
+        badgeRegularLeave: 'Regular Leave',
+        toastAdded: 'Overtime record added.',
+        toastDeleted: 'Record deleted.',
+        toastCleared: 'All records cleared.',
+        toastSampleLoaded: 'Sample records loaded.',
+        toastNoDataExport: 'No records to export.',
+        toastCsvExported: 'CSV exported.',
+        toastJsonExported: 'JSON backup downloaded.',
+        toastJsonRestored: 'Records restored from JSON.',
+        toastJsonInvalid: 'Invalid JSON backup file.'
+      },
+      zh: {
+        appTitle: '台灣勞基法加班費計算機',
+        appSubtitle: '依據中華民國《勞動基準法》第 24 條及第 39 條法定倍率試算。',
+        salaryCardTitle: '月薪與時薪基準',
+        monthlySalaryLabel: '約定月薪總額 (含經常性給與)',
+        hourlyRateLabel: '平日每小時工資額',
+        perHour: '/ 小時',
+        hourlyFormulaNote: '依勞動部函釋，月薪制之平日每小時工資額為「月薪 ÷ 30日 ÷ 8小時（即 ÷ 240）」。計算過程保留完整小數精度。',
+        summaryTitle: '本月加班費總覽',
+        totalPayLabel: '應領加班費總計',
+        totalHoursLabel: '加班總時數',
+        hrsUnit: '小時',
+        avgRateLabel: '平均有效時薪',
+        taxFreeCapTitle: '每月 46 小時免稅額度與法定上限',
+        taxFreeCapNote: '依《勞基法》第 32 條，每月延長工時 46 小時內免納所得稅。國定假日及特休假 8 小時內出勤不計入每月 46 小時上限。',
+        addEntryTitle: '新增每日加班紀錄',
+        viewRulesBtn: '查看勞基法倍率規則',
+        rule1Title: '1. 平日延長工時',
+        rule2Title: '2. 休息日 (如週六)',
+        rule3Title: '3. 國定假日 / 特別休假',
+        rule4Title: '4. 例假日 (限天災事變突發事件)',
+        formDateLabel: '加班日期',
+        formDayTypeLabel: '加班性質',
+        optWeekday: '平日延長工時',
+        optRestday: '休息日',
+        optHoliday: '國定假日 / 特休',
+        optRegularLeave: '例假日 / 天災事變',
+        formHoursLabel: '加班時數 (支援任意小數如 1.1, 1.6, 2.33)',
+        quickHoursLabel: '快速帶入：',
+        formNoteLabel: '備註 / 工作內容 (選填)',
+        livePreviewLabel: '即時試算：',
+        addBtn: '+ 加入紀錄',
+        logListTitle: '加班明細清單',
+        logListSub: '點擊表格內的日期、性質、時數或備註可直接修改，資料自動儲存於瀏覽器本機。',
+        filterAllMonths: '全部月份',
+        sampleBtn: '載入範例',
+        exportCsvBtn: '匯出 CSV',
+        backupJsonBtn: 'JSON 備份',
+        restoreJsonBtn: '還原',
+        clearAllBtn: '清空',
+        emptyTitle: '尚無任何加班紀錄',
+        emptyDesc: '請在上方輸入每日加班時數並點擊「加入紀錄」，或點擊「載入範例」檢視計算結果。',
+        thDate: '日期與備註',
+        thDayType: '加班性質',
+        thHours: '時數',
+        thBreakdown: '法定分段公式',
+        thSubtotal: '加班費小計',
+        thAction: '',
+        footerDisclaimer: '本工具依據台灣《勞動基準法》第 24 條及第 39 條編寫，實際進位規則請以各公司人資核定為準。',
+        confirmClearTitle: '確定要清空所有加班紀錄嗎？',
+        confirmClearDesc: '此動作將刪除瀏覽器本機儲存的所有明細，建議先匯出 CSV 或 JSON 備份。',
+        cancelBtn: '取消',
+        confirmDeleteBtn: '確定清空',
+        badgeWeekday: '平日延長工時',
+        badgeRestday: '休息日',
+        badgeHoliday: '國定假日 / 特休',
+        badgeRegularLeave: '例假日 (含補假)',
+        toastAdded: '已新增加班紀錄。',
+        toastDeleted: '已刪除該筆紀錄。',
+        toastCleared: '已清空所有紀錄。',
+        toastSampleLoaded: '已載入範例資料。',
+        toastNoDataExport: '目前沒有可匯出的資料。',
+        toastCsvExported: '已匯出 CSV 檔案。',
+        toastJsonExported: '已下載 JSON 備份檔。',
+        toastJsonRestored: '已從 JSON 還原紀錄。',
+        toastJsonInvalid: 'JSON 檔案格式不正確。'
+      }
+    };
+
+    // =========================================================================
+    // 2. STATE & STORAGE
+    // =========================================================================
+    const STORAGE_KEY = 'tw_overtime_pay_calculator';
+    let state = {
+      lang: 'en',
+      monthlySalary: 45000,
+      monthFilter: 'all',
+      entries: []
+    };
+
+    function loadState() {
+      try {
+        const saved =
+          localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && typeof parsed === 'object') {
+            state.lang = parsed.lang === 'zh' ? 'zh' : 'en';
+            state.monthlySalary = Number(parsed.monthlySalary) > 0 ? Number(parsed.monthlySalary) : 45000;
+            state.entries = Array.isArray(parsed.entries) ? parsed.entries : [];
+          }
+        }
+      } catch (err) {
+        console.warn('localStorage unavailable:', err);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.warn('Could not save state:', err);
+      }
+    }
+
+    // =========================================================================
+    // 3. TAIWAN LABOR STANDARDS ACT OVERTIME ENGINE (Articles 24 & 39)
+    // =========================================================================
+    function calculateTaiwanOvertime(hourlyRate, dayType, hours) {
+      const h = Math.max(0, Math.min(16, Number(hours) || 0));
+      if (h === 0 || hourlyRate <= 0) {
+        return { pay: 0, breakdownText: '0h', countedIn46Cap: 0 };
+      }
+
+      let pay = 0;
+      const parts = [];
+      let countedIn46Cap = 0;
+
+      if (dayType === 'weekday') {
+        // Regular Workday (Art. 24 Para 1): First 2h × 4/3, >2h × 5/3
+        const tier1 = Math.min(h, 2);
+        const tier2 = Math.max(0, h - 2);
+        pay = hourlyRate * (tier1 * (4 / 3) + tier2 * (5 / 3));
+        countedIn46Cap = h;
+
+        if (tier1 > 0) parts.push(`${formatNum(tier1)}h×4/3`);
+        if (tier2 > 0) parts.push(`${formatNum(tier2)}h×5/3`);
+      } else if (dayType === 'restday') {
+        // Rest Day (Art. 24 Para 2): 0-2h × 4/3, 2-8h × 5/3, >8h × 8/3
+        const tier1 = Math.min(h, 2);
+        const tier2 = Math.min(Math.max(0, h - 2), 6);
+        const tier3 = Math.max(0, h - 8);
+        pay = hourlyRate * (tier1 * (4 / 3) + tier2 * (5 / 3) + tier3 * (8 / 3));
+        countedIn46Cap = h;
+
+        if (tier1 > 0) parts.push(`${formatNum(tier1)}h×4/3`);
+        if (tier2 > 0) parts.push(`${formatNum(tier2)}h×5/3`);
+        if (tier3 > 0) parts.push(`${formatNum(tier3)}h×8/3`);
+      } else if (dayType === 'holiday') {
+        // National Holiday / Special Leave (Art. 39): <=8h pays flat 8h × 1.0; >8h adds 9-10h × 4/3 and >10h × 5/3
+        const baseBlock = 8 * hourlyRate;
+        const tier1 = Math.min(Math.max(0, h - 8), 2);
+        const tier2 = Math.max(0, h - 10);
+        pay = baseBlock + hourlyRate * (tier1 * (4 / 3) + tier2 * (5 / 3));
+        countedIn46Cap = Math.max(0, h - 8);
+
+        parts.push(state.lang === 'zh' ? '8h×1倍(加發一日)' : '8h×1.0 (Art.39)');
+        if (tier1 > 0) parts.push(`${formatNum(tier1)}h×4/3`);
+        if (tier2 > 0) parts.push(`${formatNum(tier2)}h×5/3`);
+      } else if (dayType === 'regularleave') {
+        // Regular Leave / Force Majeure (Art. 40): <=8h pays flat 8h × 1.0 + 1 comp day; >8h adds × 2.0
+        const baseBlock = 8 * hourlyRate;
+        const extraHours = Math.max(0, h - 8);
+        pay = baseBlock + hourlyRate * (extraHours * 2.0);
+        countedIn46Cap = 0;
+
+        parts.push(state.lang === 'zh' ? '8h×1倍+補假1日' : '8h×1.0 + Comp Day');
+        if (extraHours > 0) parts.push(`${formatNum(extraHours)}h×2.0`);
+      }
+
+      return {
+        pay,
+        breakdownText: parts.join(' + '),
+        countedIn46Cap
+      };
+    }
+
+    function formatNum(n) {
+      const rounded = Math.round(Number(n) * 10000) / 10000;
+      return rounded.toString();
+    }
+
+    function formatCurrency(amount, decimals = 0) {
+      return (
+        'NT$ ' +
+        Number(amount).toLocaleString('en-US', {
+          minimumFractionDigits: decimals,
+          maximumFractionDigits: decimals
+        })
+      );
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // =========================================================================
+    // 4. DOM REFERENCES & RENDERING
+    // =========================================================================
+    const els = {
+      langToggleBtn: document.getElementById('langToggleBtn'),
+      langLabel: document.getElementById('langLabel'),
+      monthlySalary: document.getElementById('monthlySalary'),
+      hourlyRateDisplay: document.getElementById('hourlyRateDisplay'),
+      totalPayRounded: document.getElementById('totalPayRounded'),
+      totalPayExact: document.getElementById('totalPayExact'),
+      totalHoursDisplay: document.getElementById('totalHoursDisplay'),
+      hoursSplitDetail: document.getElementById('hoursSplitDetail'),
+      effectiveAvgRate: document.getElementById('effectiveAvgRate'),
+      effectiveMultiplier: document.getElementById('effectiveMultiplier'),
+      entryCountBadge: document.getElementById('entryCountBadge'),
+      capRatioText: document.getElementById('capRatioText'),
+      capProgressBar: document.getElementById('capProgressBar'),
+      toggleRulesBtn: document.getElementById('toggleRulesBtn'),
+      rulesDrawer: document.getElementById('rulesDrawer'),
+      overtimeForm: document.getElementById('overtimeForm'),
+      entryDate: document.getElementById('entryDate'),
+      dayType: document.getElementById('dayType'),
+      overtimeHours: document.getElementById('overtimeHours'),
+      entryNote: document.getElementById('entryNote'),
+      liveFormulaPreview: document.getElementById('liveFormulaPreview'),
+      livePayPreview: document.getElementById('livePayPreview'),
+      monthFilter: document.getElementById('monthFilter'),
+      emptyState: document.getElementById('emptyState'),
+      tableWrapper: document.getElementById('tableWrapper'),
+      entriesTableBody: document.getElementById('entriesTableBody'),
+      loadSampleBtn: document.getElementById('loadSampleBtn'),
+      exportCsvBtn: document.getElementById('exportCsvBtn'),
+      exportJsonBtn: document.getElementById('exportJsonBtn'),
+      importJsonInput: document.getElementById('importJsonInput'),
+      clearAllBtn: document.getElementById('clearAllBtn'),
+      confirmModal: document.getElementById('confirmModal'),
+      cancelClearBtn: document.getElementById('cancelClearBtn'),
+      confirmClearBtn: document.getElementById('confirmClearBtn'),
+      toastMessage: document.getElementById('toastMessage'),
+      toastText: document.getElementById('toastText')
+    };
+
+    let toastTimer = null;
+    function showToast(keyOrText) {
+      const dict = i18n[state.lang];
+      const msg = dict[keyOrText] || keyOrText;
+      els.toastText.textContent = msg;
+      els.toastMessage.classList.remove('translate-y-16', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        els.toastMessage.classList.add('translate-y-16', 'opacity-0');
+      }, 2800);
+    }
+
+
+    function applyTranslations() {
+      const dict = i18n[state.lang];
+      document.documentElement.lang = state.lang === 'zh' ? 'zh-Hant-TW' : 'en';
+      els.langLabel.textContent = state.lang === 'en' ? '正體中文' : 'English';
+
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) {
+          el.textContent = dict[key];
+        }
+      });
+    }
+
+    function syncMonthFilterOptions() {
+      const months = Array.from(
+        new Set(state.entries.map((e) => (e.date || '').slice(0, 7)).filter(Boolean))
+      ).sort((a, b) => b.localeCompare(a));
+
+      if (state.monthFilter !== 'all' && !months.includes(state.monthFilter)) {
+        state.monthFilter = 'all';
+      }
+
+      const dict = i18n[state.lang];
+      const optionsHtml = [
+        `<option value="all">${escapeHtml(dict.filterAllMonths)}</option>`,
+        ...months.map(
+          (m) =>
+            `<option value="${escapeHtml(m)}" ${m === state.monthFilter ? 'selected' : ''}>${escapeHtml(m)}</option>`
+        )
+      ].join('');
+
+      els.monthFilter.innerHTML = optionsHtml;
+    }
+
+    function getDayTypeSelectHtml(id, currentType) {
+      const dict = i18n[state.lang];
+      const options = [
+        { value: 'weekday', label: dict.badgeWeekday },
+        { value: 'restday', label: dict.badgeRestday },
+        { value: 'holiday', label: dict.badgeHoliday },
+        { value: 'regularleave', label: dict.badgeRegularLeave }
+      ];
+      const optsHtml = options
+        .map(
+          (o) =>
+            `<option value="${o.value}" ${o.value === currentType ? 'selected' : ''}>${escapeHtml(o.label)}</option>`
+        )
+        .join('');
+      return `<select data-edit-id="${id}" data-field="dayType" class="inline-edit-input frame-input text-xs bg-white px-2 py-1 cursor-pointer">${optsHtml}</select>`;
+    }
+
+    function updateLivePreview() {
+      const hourlyRate = (Number(state.monthlySalary) || 0) / 240;
+      const dayType = els.dayType.value;
+      const hours = parseFloat(els.overtimeHours.value) || 0;
+      const res = calculateTaiwanOvertime(hourlyRate, dayType, hours);
+
+      els.liveFormulaPreview.textContent = res.breakdownText;
+      els.livePayPreview.textContent = formatCurrency(res.pay, 2);
+    }
+
+    function renderAll() {
+      applyTranslations();
+      syncMonthFilterOptions();
+
+      if (document.activeElement !== els.monthlySalary) {
+        els.monthlySalary.value = state.monthlySalary;
+      }
+      const hourlyRate = (Number(state.monthlySalary) || 0) / 240;
+      els.hourlyRateDisplay.textContent = formatCurrency(hourlyRate, 2);
+
+      const filteredEntries = state.entries
+        .filter((e) => state.monthFilter === 'all' || (e.date || '').startsWith(state.monthFilter))
+        .sort((a, b) => a.date.localeCompare(b.date));
+
+      let exactTotalPay = 0;
+      let totalRawHours = 0;
+      let totalCountedCapHours = 0;
+
+      if (filteredEntries.length === 0) {
+        els.emptyState.classList.remove('hidden');
+        els.tableWrapper.classList.add('hidden');
+        els.entriesTableBody.innerHTML = '';
+      } else {
+        els.emptyState.classList.add('hidden');
+        els.tableWrapper.classList.remove('hidden');
+        els.entriesTableBody.innerHTML = '';
+
+        filteredEntries.forEach((entry) => {
+          const calc = calculateTaiwanOvertime(hourlyRate, entry.dayType, entry.hours);
+          exactTotalPay += calc.pay;
+          totalRawHours += Number(entry.hours) || 0;
+          totalCountedCapHours += calc.countedIn46Cap;
+
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-[#fafafa] transition';
+          tr.innerHTML = `
+              <td class="py-3 px-4 whitespace-nowrap">
+                <input
+                  type="date"
+                  data-edit-id="${entry.id}"
+                  data-field="date"
+                  value="${escapeHtml(entry.date)}"
+                  class="inline-edit-input block font-medium text-[#1a1a1a] tabular-nums text-xs bg-transparent hover:bg-white focus:bg-white border border-transparent hover:border-[#e6e6e6] focus:border-[#1a1a1a] rounded-[2px] px-1 py-0.5 focus:outline-none transition"
+                />
+                <input
+                  type="text"
+                  data-edit-id="${entry.id}"
+                  data-field="note"
+                  value="${escapeHtml(entry.note || '')}"
+                  placeholder="${state.lang === 'zh' ? '新增備註...' : 'Add note...'}"
+                  class="inline-edit-input mt-0.5 w-36 text-[11px] text-[#777777] bg-transparent hover:bg-white focus:bg-white border border-transparent hover:border-[#e6e6e6] focus:border-[#1a1a1a] rounded-[2px] px-1 py-0.5 focus:outline-none transition"
+                />
+              </td>
+              <td class="py-3 px-3 whitespace-nowrap">
+                ${getDayTypeSelectHtml(entry.id, entry.dayType)}
+              </td>
+              <td class="py-3 px-3 text-right whitespace-nowrap">
+                <div class="inline-flex items-center justify-end gap-1">
+                  <input
+                    type="number"
+                    step="any"
+                    min="0.01"
+                    max="16"
+                    data-edit-id="${entry.id}"
+                    data-field="hours"
+                    value="${formatNum(Number(entry.hours))}"
+                    class="inline-edit-input frame-input w-16 text-right font-medium text-[#1a1a1a] px-1.5 py-1 text-xs tabular-nums"
+                  />
+                  <span class="text-[11px] text-[#888888]">h</span>
+                </div>
+              </td>
+              <td class="py-3 px-3">
+                <span class="font-mono text-[11px] text-[#555555] bg-[#f5f5f5] border border-[#e6e6e6] px-2 py-0.5 rounded-[2px] inline-block">
+                  ${escapeHtml(calc.breakdownText)}
+                </span>
+              </td>
+              <td class="py-3 px-4 text-right whitespace-nowrap">
+                <div class="font-semibold text-[#1a1a1a] tabular-nums text-xs sm:text-sm">${formatCurrency(Math.round(calc.pay), 0)}</div>
+                <div class="text-[10px] text-[#999999] tabular-nums font-mono">${formatCurrency(calc.pay, 2)}</div>
+              </td>
+              <td class="py-3 px-3 text-center whitespace-nowrap">
+                <button
+                  type="button"
+                  data-delete-id="${entry.id}"
+                  class="delete-entry-btn p-1.5 text-[#999999] hover:text-[#b84a39] transition cursor-pointer"
+                  title="Delete"
+                >
+                  <i class="fa-solid fa-xmark"></i>
+                </button>
+              </td>
+            `;
+          els.entriesTableBody.appendChild(tr);
+        });
+      }
+
+      // Update KPI Strip
+      const roundedTotalPay = Math.round(exactTotalPay);
+      els.totalPayRounded.textContent = formatCurrency(roundedTotalPay, 0);
+      els.totalPayExact.textContent =
+        (state.lang === 'zh' ? '精確: ' : 'Exact: ') + formatCurrency(exactTotalPay, 2);
+      els.totalHoursDisplay.textContent = formatNum(totalRawHours);
+
+      const exemptHolidayHours = Math.max(0, totalRawHours - totalCountedCapHours);
+      els.hoursSplitDetail.textContent =
+        state.lang === 'zh'
+          ? `${formatNum(totalCountedCapHours)}h 計入上限 / ${formatNum(exemptHolidayHours)}h 免計`
+          : `${formatNum(totalCountedCapHours)}h capped / ${formatNum(exemptHolidayHours)}h exempt`;
+
+      const avgRate = totalRawHours > 0 ? exactTotalPay / totalRawHours : 0;
+      const avgMult = hourlyRate > 0 && totalRawHours > 0 ? avgRate / hourlyRate : 0;
+      els.effectiveAvgRate.textContent = formatCurrency(avgRate, 2);
+      els.effectiveMultiplier.textContent =
+        state.lang === 'zh' ? `${avgMult.toFixed(2)}× 時薪基準` : `${avgMult.toFixed(2)}× base`;
+
+      els.entryCountBadge.textContent =
+        state.lang === 'zh'
+          ? `共 ${filteredEntries.length} 筆`
+          : `${filteredEntries.length} ${filteredEntries.length === 1 ? 'entry' : 'entries'}`;
+
+      // Update 46-Hour Cap Tracker
+      const capLimit = 46;
+      const pct = Math.min(100, (totalCountedCapHours / capLimit) * 100);
+      els.capRatioText.textContent = `${formatNum(totalCountedCapHours)} / 46.0 hrs`;
+      els.capProgressBar.style.width = `${pct}%`;
+
+      if (totalCountedCapHours > 46) {
+        els.capProgressBar.style.backgroundColor = '#b84a39';
+        els.capRatioText.style.color = '#b84a39';
+      } else {
+        els.capProgressBar.style.backgroundColor = '#1a1a1a';
+        els.capRatioText.style.color = '#1a1a1a';
+      }
+
+      updateLivePreview();
+    }
+
+    // =========================================================================
+    // 5. FILE DOWNLOAD UTILITY
+    // =========================================================================
+    function triggerBlobDownload(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    // =========================================================================
+    // 6. EVENT LISTENERS
+    // =========================================================================
+    function bindEvents() {
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth() + 1).padStart(2, '0');
+      const dd = String(today.getDate()).padStart(2, '0');
+      els.entryDate.value = `${yyyy}-${mm}-${dd}`;
+
+      // Language Toggle
+      if (els.langToggleBtn) {
+        els.langToggleBtn.addEventListener('click', () => {
+          state.lang = state.lang === 'en' ? 'zh' : 'en';
+          saveState();
+          renderAll();
+        });
+      }
+
+      // Monthly Salary Input
+      els.monthlySalary.addEventListener('input', (e) => {
+        const val = parseFloat(e.target.value);
+        state.monthlySalary = val > 0 ? val : 0;
+        saveState();
+        renderAll();
+      });
+
+      // Salary Presets
+      document.querySelectorAll('.preset-salary').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const val = Number(btn.getAttribute('data-salary'));
+          state.monthlySalary = val;
+          els.monthlySalary.value = val;
+          saveState();
+          renderAll();
+        });
+      });
+
+      // Live Preview Updates
+      els.dayType.addEventListener('change', updateLivePreview);
+      els.overtimeHours.addEventListener('input', updateLivePreview);
+
+      // Quick-Select Hour Buttons
+      document.querySelectorAll('.preset-hours').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          els.overtimeHours.value = btn.getAttribute('data-hours');
+          updateLivePreview();
+        });
+      });
+
+      // Legal Rules Drawer Toggle
+      els.toggleRulesBtn.addEventListener('click', () => {
+        els.rulesDrawer.classList.toggle('hidden');
+      });
+
+      // Add Overtime Entry
+      els.overtimeForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const dateVal = els.entryDate.value;
+        const dayTypeVal = els.dayType.value;
+        const hoursVal = parseFloat(els.overtimeHours.value);
+        const noteVal = els.entryNote.value.trim();
+
+        if (!dateVal || isNaN(hoursVal) || hoursVal <= 0 || hoursVal > 16) {
+          return;
+        }
+
+        state.entries.push({
+          id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+          date: dateVal,
+          dayType: dayTypeVal,
+          hours: hoursVal,
+          note: noteVal
+        });
+
+        els.entryNote.value = '';
+        saveState();
+        renderAll();
+        showToast('toastAdded');
+      });
+
+      // Month Filter
+      els.monthFilter.addEventListener('change', (e) => {
+        state.monthFilter = e.target.value;
+        renderAll();
+      });
+
+      // Inline Editing (date, dayType, hours step="any", note)
+      els.entriesTableBody.addEventListener('change', (e) => {
+        const input = e.target.closest('.inline-edit-input');
+        if (!input) return;
+        const id = input.getAttribute('data-edit-id');
+        const field = input.getAttribute('data-field');
+        const entry = state.entries.find((item) => item.id === id);
+        if (!entry) return;
+
+        if (field === 'hours') {
+          const parsed = parseFloat(input.value);
+          if (!isNaN(parsed) && parsed > 0 && parsed <= 16) {
+            entry.hours = parsed;
+          } else {
+            input.value = formatNum(entry.hours);
+            return;
+          }
+        } else if (field === 'date') {
+          if (input.value) entry.date = input.value;
+        } else if (field === 'dayType') {
+          entry.dayType = input.value;
+        } else if (field === 'note') {
+          entry.note = input.value.trim();
+        }
+
+        saveState();
+        renderAll();
+      });
+
+      // Delete Row
+      els.entriesTableBody.addEventListener('click', (e) => {
+        const btn = e.target.closest('.delete-entry-btn');
+        if (!btn) return;
+        const id = btn.getAttribute('data-delete-id');
+        state.entries = state.entries.filter((item) => item.id !== id);
+        saveState();
+        renderAll();
+        showToast('toastDeleted');
+      });
+
+      // Load Sample Data
+      els.loadSampleBtn.addEventListener('click', () => {
+        const baseMonth = `${yyyy}-${mm}`;
+        state.monthFilter = 'all';
+        state.entries = [
+          { id: 's1', date: `${baseMonth}-03`, dayType: 'weekday', hours: 1.6, note: 'Release deployment' },
+          { id: 's2', date: `${baseMonth}-08`, dayType: 'weekday', hours: 2.5, note: 'API integration' },
+          { id: 's3', date: `${baseMonth}-14`, dayType: 'restday', hours: 6, note: 'Saturday maintenance' },
+          { id: 's4', date: `${baseMonth}-18`, dayType: 'weekday', hours: 1.1, note: 'Hotfix verification' },
+          { id: 's5', date: `${baseMonth}-25`, dayType: 'holiday', hours: 8, note: 'National Holiday shift' }
+        ];
+        saveState();
+        renderAll();
+        showToast('toastSampleLoaded');
+      });
+
+      // Export CSV
+      els.exportCsvBtn.addEventListener('click', () => {
+        if (state.entries.length === 0) {
+          showToast('toastNoDataExport');
+          return;
+        }
+        const hourlyRate = (Number(state.monthlySalary) || 0) / 240;
+        const sorted = [...state.entries].sort((a, b) => a.date.localeCompare(b.date));
+        const headers = ['Date', 'Day Type', 'Extra Hours', 'Hourly Base (TWD)', 'Tier Formula', 'Exact Pay (TWD)', 'Rounded Pay (TWD)', 'Note'];
+        const rows = sorted.map((entry) => {
+          const calc = calculateTaiwanOvertime(hourlyRate, entry.dayType, entry.hours);
+          return [
+            entry.date,
+            entry.dayType,
+            entry.hours,
+            hourlyRate.toFixed(4),
+            `"${calc.breakdownText}"`,
+            calc.pay.toFixed(2),
+            Math.round(calc.pay),
+            `"${(entry.note || '').replace(/"/g, '""')}"`
+          ].join(',');
+        });
+
+        const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+        triggerBlobDownload(csvContent, `taiwan-overtime-${yyyy}-${mm}.csv`, 'text/csv;charset=utf-8;');
+        showToast('toastCsvExported');
+      });
+
+      // JSON Backup
+      els.exportJsonBtn.addEventListener('click', () => {
+        const payload = JSON.stringify(
+          {
+            exportedAt: new Date().toISOString(),
+            monthlySalary: state.monthlySalary,
+            entries: state.entries
+          },
+          null,
+          2
+        );
+        triggerBlobDownload(payload, `taiwan-overtime-backup-${yyyy}-${mm}.json`, 'application/json;charset=utf-8;');
+        showToast('toastJsonExported');
+      });
+
+      // JSON Restore
+      els.importJsonInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (evt) => {
+          try {
+            const parsed = JSON.parse(evt.target.result);
+            if (parsed && Array.isArray(parsed.entries)) {
+              if (Number(parsed.monthlySalary) > 0) {
+                state.monthlySalary = Number(parsed.monthlySalary);
+              }
+              state.entries = parsed.entries.filter(
+                (item) => item && item.date && item.dayType && Number(item.hours) > 0
+              );
+              state.monthFilter = 'all';
+              saveState();
+              renderAll();
+              showToast('toastJsonRestored');
+            } else {
+              showToast('toastJsonInvalid');
+            }
+          } catch (_) {
+            showToast('toastJsonInvalid');
+          }
+          els.importJsonInput.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      // Clear All Confirmation Modal
+      els.clearAllBtn.addEventListener('click', () => {
+        if (state.entries.length === 0) return;
+        els.confirmModal.classList.remove('hidden');
+        els.confirmModal.classList.add('flex');
+      });
+
+      els.cancelClearBtn.addEventListener('click', () => {
+        els.confirmModal.classList.add('hidden');
+        els.confirmModal.classList.remove('flex');
+      });
+
+      els.confirmClearBtn.addEventListener('click', () => {
+        state.entries = [];
+        saveState();
+        renderAll();
+        els.confirmModal.classList.add('hidden');
+        els.confirmModal.classList.remove('flex');
+        showToast('toastCleared');
+      });
+    }
+
+    // Initialize
+    loadState();
+    bindEvents();
+    renderAll();
+  })();
+</script>
+{% endraw %}
