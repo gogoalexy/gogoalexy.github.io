@@ -28,6 +28,26 @@ layout: page
     border-color: #1a1a1a;
   }
 
+  /* Widen Frame's 640/720px content column on this page only */
+  @media (min-width: 689px) {
+    .flex-container:has(#tw-ot-widget) {
+      width: min(1040px, calc(100% - 48px));
+    }
+  }
+
+  /* Undo Frame's global table rules (every cell width:100%, bordered, fixed layout) */
+  #tw-ot-widget table {
+    width: 100%;
+    table-layout: auto;
+    border: none;
+  }
+
+  #tw-ot-widget th,
+  #tw-ot-widget td {
+    width: auto;
+    border: none;
+  }
+
   #tw-ot-widget .frame-underline-input {
     background: transparent;
     border: none;
@@ -239,15 +259,15 @@ layout: page
 
     <!-- Daily Entry Form -->
     <form id="overtimeForm" class="space-y-4">
-      <div class="grid grid-cols-1 sm:grid-cols-12 gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4">
         <!-- Date -->
-        <div class="sm:col-span-3">
+        <div class="lg:col-span-3">
           <label for="entryDate" class="block text-xs text-[#666666] mb-1.5" data-i18n="formDateLabel">Date</label>
           <input type="date" id="entryDate" required="" class="frame-input w-full px-3 py-2 text-sm tabular-nums">
         </div>
 
         <!-- Day Type -->
-        <div class="sm:col-span-5">
+        <div class="lg:col-span-5">
           <label for="dayType" class="block text-xs text-[#666666] mb-1.5" data-i18n="formDayTypeLabel">Day Type</label>
           <select id="dayType" class="frame-input w-full px-3 py-2 text-sm bg-white">
             <option value="weekday" data-i18n="optWeekday">Regular Workday</option>
@@ -258,7 +278,7 @@ layout: page
         </div>
 
         <!-- Extra Hours (step="any" for arbitrary decimals like 1.1, 1.6, 2.33) -->
-        <div class="sm:col-span-4">
+        <div class="sm:col-span-2 lg:col-span-4">
           <label for="overtimeHours" class="block text-xs text-[#666666] mb-1.5" data-i18n="formHoursLabel">Extra Hours
             (e.g. 1.1, 1.6, 2.33)</label>
           <input type="number" id="overtimeHours" min="0.01" max="16" step="any" value="2" required=""
@@ -355,7 +375,7 @@ layout: page
       </div>
 
       <div id="tableWrapper" class="hidden overflow-x-auto">
-        <table class="w-full text-left border-collapse">
+        <table class="w-full min-w-[860px] text-left border-collapse">
           <thead>
             <tr
               class="border-b border-[#e6e6e6] bg-[#fafafa] text-[11px] font-medium uppercase tracking-wider text-[#777777]">
@@ -766,7 +786,7 @@ layout: page
             `<option value="${o.value}" ${o.value === currentType ? 'selected' : ''}>${escapeHtml(o.label)}</option>`
         )
         .join('');
-      return `<select data-edit-id="${id}" data-field="dayType" class="inline-edit-input frame-input text-xs bg-white px-2 py-1 cursor-pointer">${optsHtml}</select>`;
+      return `<select data-edit-id="${id}" data-field="dayType" class="inline-edit-input frame-input w-full min-w-[11rem] text-xs bg-white px-2 py-1.5 cursor-pointer">${optsHtml}</select>`;
     }
 
     function updateLivePreview() {
@@ -813,15 +833,15 @@ layout: page
           totalCountedCapHours += calc.countedIn46Cap;
 
           const tr = document.createElement('tr');
-          tr.className = 'hover:bg-[#fafafa] transition';
+          tr.className = 'hover:bg-[#fafafa] transition [&>td]:align-top';
           tr.innerHTML = `
-              <td class="py-3 px-4 whitespace-nowrap">
+              <td class="py-3 px-4 whitespace-nowrap align-top min-w-[12rem]">
                 <input
                   type="date"
                   data-edit-id="${entry.id}"
                   data-field="date"
                   value="${escapeHtml(entry.date)}"
-                  class="inline-edit-input block font-medium text-[#1a1a1a] tabular-nums text-xs bg-transparent hover:bg-white focus:bg-white border border-transparent hover:border-[#e6e6e6] focus:border-[#1a1a1a] rounded-[2px] px-1 py-0.5 focus:outline-none transition"
+                  class="inline-edit-input block w-full min-w-[10rem] font-medium text-[#1a1a1a] tabular-nums text-xs bg-transparent hover:bg-white focus:bg-white border border-transparent hover:border-[#e6e6e6] focus:border-[#1a1a1a] rounded-[2px] px-1 py-0.5 focus:outline-none transition"
                 />
                 <input
                   type="text"
@@ -829,10 +849,10 @@ layout: page
                   data-field="note"
                   value="${escapeHtml(entry.note || '')}"
                   placeholder="${state.lang === 'zh' ? '新增備註...' : 'Add note...'}"
-                  class="inline-edit-input mt-0.5 w-36 text-[11px] text-[#777777] bg-transparent hover:bg-white focus:bg-white border border-transparent hover:border-[#e6e6e6] focus:border-[#1a1a1a] rounded-[2px] px-1 py-0.5 focus:outline-none transition"
+                  class="inline-edit-input block mt-1 w-full text-[11px] text-[#777777] bg-transparent hover:bg-white focus:bg-white border border-transparent hover:border-[#e6e6e6] focus:border-[#1a1a1a] rounded-[2px] px-1 py-0.5 focus:outline-none transition"
                 />
               </td>
-              <td class="py-3 px-3 whitespace-nowrap">
+              <td class="py-3 px-3 whitespace-nowrap align-top">
                 ${getDayTypeSelectHtml(entry.id, entry.dayType)}
               </td>
               <td class="py-3 px-3 text-right whitespace-nowrap">
@@ -850,8 +870,8 @@ layout: page
                   <span class="text-[11px] text-[#888888]">h</span>
                 </div>
               </td>
-              <td class="py-3 px-3">
-                <span class="font-mono text-[11px] text-[#555555] bg-[#f5f5f5] border border-[#e6e6e6] px-2 py-0.5 rounded-[2px] inline-block">
+              <td class="py-3 px-3 align-top min-w-[14rem]">
+                <span class="font-mono text-[11px] leading-relaxed text-[#555555] bg-[#f5f5f5] border border-[#e6e6e6] px-2 py-1 rounded-[2px] inline-block break-words">
                   ${escapeHtml(calc.breakdownText)}
                 </span>
               </td>
